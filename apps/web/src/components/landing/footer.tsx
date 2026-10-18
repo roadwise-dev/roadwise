@@ -23,6 +23,7 @@ export default function Footer() {
 					</nav>
 					<nav aria-label="Footer resource links">
 						<span>Resources</span>
+						<Link href="/docs">Documentation</Link>
 						<a href={sourceUrl} target="_blank" rel="noopener noreferrer">
 							Source code ↗
 						</a>

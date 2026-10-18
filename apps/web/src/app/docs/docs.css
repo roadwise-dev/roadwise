@@ -1,0 +1,146 @@
+@import "fumadocs-ui/css/preset.css";
+@import "fumadocs-ui/css/shadcn.css";
+@import "tailwindcss/utilities.css" source(none);
+
+@reference "../globals.css";
+
+@source ".";
+@source "../../components/docs";
+@source "../../../content/docs";
+
+.roadwise-docs {
+	--fd-layout-width: 1400px;
+	font-family: var(--font-geist-sans), Arial, sans-serif;
+	font-size: 15px;
+	background: var(--background);
+	color: var(--foreground);
+}
+
+.roadwise-docs #nd-sidebar {
+	background: var(--background);
+}
+
+.docs-wordmark {
+	font-size: 22px;
+	font-weight: 600;
+	letter-spacing: -0.05em;
+}
+
+.docs-label {
+	margin-left: 4px;
+	padding-left: 12px;
+	border-left: 1px solid var(--border);
+	color: var(--muted-foreground);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+.docs-home {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 0;
+	color: var(--muted-foreground);
+	font-size: 13px;
+}
+
+.docs-home:hover {
+	color: var(--foreground);
+}
+
+.docs-article {
+	padding-top: 48px;
+}
+
+.docs-article h1 {
+	font-size: clamp(30px, 3vw, 38px);
+	font-weight: 500;
+	line-height: 1.15;
+	letter-spacing: -0.045em;
+}
+
+.docs-article > p {
+	font-size: 16px;
+	line-height: 1.65;
+}
+
+.docs-article .prose {
+	font-size: 15px;
+	line-height: 1.8;
+}
+
+.docs-article .prose :is(h2, h3) {
+	font-weight: 500;
+	letter-spacing: -0.025em;
+}
+
+.docs-article .prose h2 {
+	font-size: 23px;
+}
+
+.docs-article .prose h3 {
+	font-size: 18px;
+}
+
+.docs-article .prose :is(pre, code) {
+	font-family: var(--font-geist-mono), monospace;
+}
+
+.docs-article :is(figure, pre, table, a) {
+	box-shadow: none;
+}
+
+.docs-skip {
+	position: fixed;
+	top: 12px;
+	left: 12px;
+	z-index: 100;
+	transform: translateY(-160%);
+	padding: 10px 16px;
+	border-radius: 8px;
+	background: var(--foreground);
+	color: var(--background);
+}
+
+.docs-skip:focus {
+	transform: translateY(0);
+}
+
+.docs-message {
+	grid-area: main;
+	max-width: 640px;
+	padding: 64px 32px;
+}
+
+.docs-message h1 {
+	margin-bottom: 16px;
+	font-size: 30px;
+	font-weight: 500;
+	letter-spacing: -0.04em;
+}
+
+.docs-message p {
+	margin-bottom: 24px;
+	color: var(--muted-foreground);
+}
+
+.docs-message :is(a, button) {
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+	.docs-article {
+		padding-top: 32px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.roadwise-docs *,
+	[data-search] * {
+		animation: none;
+		transition: none;
+		scroll-behavior: auto;
+	}
+}

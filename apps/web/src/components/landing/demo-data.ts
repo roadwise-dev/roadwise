@@ -108,4 +108,5 @@ export const landingLinks = [
 	{ href: "/#ecosystem", label: "Developers" },
 	{ href: "/#hosting", label: "Open source" },
 	{ href: "/#pricing", label: "Pricing" },
+	{ href: "/docs", label: "Docs" },
 ];

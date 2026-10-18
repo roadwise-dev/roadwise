@@ -1,0 +1,50 @@
+---
+title: CLI configuration
+description: Choose a server and manage local credentials.
+---
+
+## Choose a server
+
+Commands that connect to Roadwise resolve the server URL in this order:
+
+1. The command's `--url` flag.
+2. `--dev`, which selects `http://localhost:3000`.
+3. `ROADWISE_URL`, or the compatibility alias `ROADWISE_BASE_URL`.
+4. The saved `url` setting.
+5. `https://roadwiseapp.com`.
+
+Pass the instance origin without `/api/v1`; the CLI adds endpoint paths itself.
+
+```sh
+bun run apps/cli/src/index.ts auth login --dev
+bun run apps/cli/src/index.ts apps ls --dev
+```
+
+The local server must already be running, and the API key must have been created on that instance.
+
+To save a default server:
+
+```sh
+bun run apps/cli/src/index.ts config set url http://localhost:3000
+```
+
+An explicit flag or environment variable still overrides the saved URL. The old `baseUrl` configuration key remains accepted as an alias for `url`.
+
+## Credentials
+
+Commands use the **saved API key first**, then `ROADWISE_API_KEY` if no key is saved. To use an environment key instead of a saved key, log out first.
+
+`auth login` always prompts for a key, verifies it against the selected server, and saves the key and server together. `auth status` verifies the effective credentials.
+
+## Configuration file
+
+Settings are stored in `$XDG_CONFIG_HOME/roadwise/config.json` when `XDG_CONFIG_HOME` is set, or `~/.config/roadwise/config.json` otherwise.
+
+The file contains the server URL and the API key in plain text. Treat it as a credential file.
+
+```sh
+bun run apps/cli/src/index.ts config list
+bun run apps/cli/src/index.ts config get url
+```
+
+These configuration commands display saved settings or defaults. They do not apply environment overrides or verify authentication. Use `auth status` to check the server and credentials actually used for requests.

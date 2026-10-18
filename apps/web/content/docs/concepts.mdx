@@ -1,0 +1,34 @@
+---
+title: How Roadwise works
+description: Understand apps, boards, feedback, and product news.
+---
+
+## Apps
+
+An app represents a product you collect feedback for. It belongs to your Roadwise account and has its own name, slug, public page, boards, requests, and news.
+
+Use separate apps for separate products. Your dashboard lists the apps you own. The CLI and REST API also return the apps belonging to the authenticated account.
+
+## Feedback
+
+A feature request belongs to an app. It contains a title, description, author name, and optional tags. Users can vote on requests and add comments.
+
+New requests are unassigned. They appear in the public **Feature Requests** section and in the dashboard's **Feedback** list.
+
+## Boards
+
+Boards are the columns shown on an app's public roadmap. The default boards are **Requested**, **In Progress**, and **Completed**, but you can rename them and change their order.
+
+A request can belong to a board or remain unassigned. The current dashboard supports managing boards and viewing requests; moving requests between boards is not available yet.
+
+## Product news
+
+News posts communicate changes to your users. Each app has its own news feed, with posts containing text, optional tags, and an optional cover image.
+
+Visitors can subscribe to an app's news. Subscriptions are recorded in the dashboard; automatic email delivery is not implemented yet.
+
+## Accounts and API keys
+
+The web dashboard uses your signed-in account. The REST API and CLI authenticate with a personal API key associated with that account.
+
+Keys currently identify the account, rather than a single app. Treat them as credentials and [revoke a key](/docs/rest-api#revoke-a-key) when you no longer need it.

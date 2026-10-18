@@ -1,0 +1,58 @@
+---
+title: REST API
+description: Authenticate, make your first request, and explore the API reference.
+---
+
+The API currently supports **looking up your authenticated account** and **listing the apps you own**. It returns JSON over HTTP.
+
+Open the [interactive API reference](/docs/api) for endpoint schemas, responses, and requests you can try in Scalar.
+
+## Base URL
+
+On Roadwise Cloud, endpoints use:
+
+```text
+https://roadwiseapp.com/api/v1
+```
+
+For a local server, use `http://localhost:3000/api/v1`. Keys belong to the instance where they were created.
+
+## Create an API key
+
+1. Open [Developer Settings](/dashboard/developer) in the dashboard.
+2. Select **Generate New Token** and give it a name.
+3. Generate the token and copy it. The full key is shown only once.
+
+Send the key in the `Authorization` header:
+
+```http
+Authorization: Bearer rw_your_api_key
+```
+
+The key identifies your account and gives access to its currently supported API operations. Keep it out of browser code and source control.
+
+## Make a request
+
+Set `ROADWISE_API_KEY` to the token you created, then list your apps:
+
+```sh
+curl --fail-with-body \
+  https://roadwiseapp.com/api/v1/apps \
+  -H "Authorization: Bearer $ROADWISE_API_KEY"
+```
+
+The response contains `success: true` and a `data` array. An account with no apps receives an empty array.
+
+Use `GET /api/v1/auth/me` to look up the account associated with a key. Full response shapes are documented in [Scalar](/docs/api).
+
+## Handle errors
+
+A `401` response means the key is missing, invalid, or revoked. Check that the header uses `Bearer` followed by a space and the key, and that the key belongs to the instance you are calling.
+
+A `500` response indicates a server failure. If it happens during authentication, the server could not complete the key lookup. Retry later rather than replacing a key solely because of a server error.
+
+## Revoke a key
+
+Open Developer Settings and delete the key. API requests using it will stop authenticating. Update any tools that used the old key with a new one.
+
+The [CLI](/docs/cli) uses the same API-key authentication.

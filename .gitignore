@@ -11,6 +11,9 @@ coverage/
 
 # next.js
 .next/
+.next-docs*/
+.source/
+apps/web/content/docs/cli/reference.mdx
 out/
 
 # production

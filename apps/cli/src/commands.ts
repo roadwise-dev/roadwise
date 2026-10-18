@@ -74,6 +74,20 @@ const authLoginCommand = Command.make(
 				`Token verified. Logged in as: ${userDisplay}. Config saved to ~/.config/roadwise/config.json`,
 			);
 		}),
+).pipe(
+	Command.withDescription(
+		"Verify an API key and save it with the selected server URL. The key is entered interactively.",
+	),
+	Command.withExamples([
+		{
+			command: "roadwise auth login",
+			description: "Sign in to Roadwise Cloud",
+		},
+		{
+			command: "roadwise auth login --dev",
+			description: "Sign in to a local server",
+		},
+	]),
 );
 
 // --- 2. roadwise auth status ---
@@ -109,6 +123,11 @@ const authStatusCommand = Command.make(
 			yield* Console.log(`  User:    ${userDisplay}`);
 			yield* Console.log("  Status:  Valid (authenticated)");
 		}),
+).pipe(
+	Command.withDescription(
+		"Show the selected server and verify your current API key.",
+	),
+	Command.withExamples([{ command: "roadwise auth status" }]),
 );
 
 // --- 3. roadwise auth logout ---
@@ -125,10 +144,16 @@ const authLogoutCommand = Command.make("logout", {}, () =>
 			"Successfully logged out. Token removed from ~/.config/roadwise/config.json",
 		);
 	}),
+).pipe(
+	Command.withDescription(
+		"Remove the saved API key from this computer. This does not revoke the key or clear ROADWISE_API_KEY.",
+	),
+	Command.withExamples([{ command: "roadwise auth logout" }]),
 );
 
 // Group: roadwise auth <login | status | logout>
 export const authCommand = Command.make("auth").pipe(
+	Command.withDescription("Manage API-key authentication."),
 	Command.withSubcommands([
 		authLoginCommand,
 		authStatusCommand,
@@ -137,8 +162,14 @@ export const authCommand = Command.make("auth").pipe(
 );
 
 // --- 4. roadwise config set <key> <value> ---
-const configKeyArg = Argument.String("key");
-const configValueArg = Argument.String("value");
+const configKeyArg = Argument.String("key").pipe(
+	Argument.withDescription(
+		"Configuration key: url (or the compatibility alias baseUrl)",
+	),
+);
+const configValueArg = Argument.String("value").pipe(
+	Argument.withDescription("The Roadwise server URL to save"),
+);
 
 const configSetCommand = Command.make(
 	"set",
@@ -158,23 +189,30 @@ const configSetCommand = Command.make(
 				);
 			}
 		}),
+).pipe(
+	Command.withDescription("Save the default Roadwise server URL."),
+	Command.withExamples([
+		{ command: "roadwise config set url https://roadwiseapp.com" },
+	]),
 );
 
 // --- 5. roadwise config get <key> ---
-const configGetCommand = Command.make(
-	"get",
-	{ key: configKeyArg },
-	({ key }) =>
-		Effect.gen(function* () {
-			const fromDisk = yield* Effect.promise(() => readConfig());
-			if (key === "url" || key === "baseUrl") {
-				yield* Console.log(fromDisk.url ?? DEFAULT_URL);
-			} else {
-				yield* Console.error(
-					`Error: Unknown configuration key '${key}'. Supported keys: url (or baseUrl)`,
-				);
-			}
-		}),
+const configGetCommand = Command.make("get", { key: configKeyArg }, ({ key }) =>
+	Effect.gen(function* () {
+		const fromDisk = yield* Effect.promise(() => readConfig());
+		if (key === "url" || key === "baseUrl") {
+			yield* Console.log(fromDisk.url ?? DEFAULT_URL);
+		} else {
+			yield* Console.error(
+				`Error: Unknown configuration key '${key}'. Supported keys: url (or baseUrl)`,
+			);
+		}
+	}),
+).pipe(
+	Command.withDescription(
+		"Print the saved server URL, or the cloud default when none is saved. Environment overrides are not included.",
+	),
+	Command.withExamples([{ command: "roadwise config get url" }]),
 );
 
 // --- 6. roadwise config list ---
@@ -190,10 +228,16 @@ const configListCommand = Command.make("list", {}, () =>
 		yield* Console.log(`  url:   ${url}`);
 		yield* Console.log(`  token: ${token}`);
 	}),
+).pipe(
+	Command.withDescription(
+		"Show the saved server URL and a masked saved API key.",
+	),
+	Command.withExamples([{ command: "roadwise config list" }]),
 );
 
 // Group: roadwise config <set | get | list>
 export const configCommand = Command.make("config").pipe(
+	Command.withDescription("Read and update local CLI configuration."),
 	Command.withSubcommands([
 		configSetCommand,
 		configGetCommand,
@@ -247,9 +291,21 @@ const appsListCommand = Command.make(
 				yield* Console.log(`- ${app.name} (${app.slug}) - ${app.domain}`);
 			}
 		}),
+).pipe(
+	Command.withDescription("List the apps owned by your authenticated account."),
+	Command.withExamples([
+		{ command: "roadwise apps ls" },
+		{ command: "roadwise apps ls --url http://localhost:3000" },
+	]),
 );
 
 // Group: roadwise apps <ls>
 export const appsCommand = Command.make("apps").pipe(
+	Command.withDescription("Look up your Roadwise apps."),
 	Command.withSubcommands([appsListCommand]),
+);
+
+export const rootCommand = Command.make("roadwise").pipe(
+	Command.withDescription("Access Roadwise from your terminal."),
+	Command.withSubcommands([authCommand, configCommand, appsCommand]),
 );

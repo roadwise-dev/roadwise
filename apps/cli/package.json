@@ -9,6 +9,7 @@
 	},
 	"private": true,
 	"scripts": {
+		"docs:generate": "bun run scripts/generate-docs.ts",
 		"typecheck": "bun check"
 	},
 	"devDependencies": {

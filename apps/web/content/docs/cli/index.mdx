@@ -1,0 +1,61 @@
+---
+title: CLI getting started
+description: Access your Roadwise account and apps from the terminal.
+---
+
+The CLI currently supports authentication, local configuration, and listing your apps. Run it from a source checkout; there is no public package installation flow yet.
+
+## Set up the source
+
+Install [Bun](https://bun.sh), then clone Roadwise and install the workspace dependencies:
+
+```sh
+git clone https://github.com/jakmaz/roadwise.git
+cd roadwise
+bun install
+```
+
+Run these commands from the repository root. You don't need to run the web app to connect to Roadwise Cloud.
+
+## Sign in
+
+[Create an API key](/docs/rest-api#create-an-api-key) in the dashboard, then run:
+
+```sh
+bun run apps/cli/src/index.ts auth login
+```
+
+Paste the API key at the prompt. The CLI verifies it before saving your credentials locally.
+
+## List your apps
+
+```sh
+bun run apps/cli/src/index.ts apps ls
+```
+
+The CLI displays the name, slug, and domain of each app you own. If you have no apps, it tells you the list is empty.
+
+## Check your session
+
+```sh
+bun run apps/cli/src/index.ts auth status
+```
+
+This shows the selected server and verifies the current key. To remove the saved key:
+
+```sh
+bun run apps/cli/src/index.ts auth logout
+```
+
+Logging out removes the local saved key. To revoke the key itself, use Developer Settings in the dashboard. If you set `ROADWISE_API_KEY` in your environment, unset it separately.
+
+## Explore the commands
+
+```sh
+bun run apps/cli/src/index.ts --help
+bun run apps/cli/src/index.ts apps ls --help
+```
+
+The [command reference](/docs/cli/reference) lists every public command and flag. It is generated from the same definitions used for terminal help.
+
+See [Configuration](/docs/cli/configuration) to connect to a local server or supply a key through an environment variable.

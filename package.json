@@ -1,5 +1,6 @@
 {
 	"name": "roadwise",
+	"license": "MIT",
 	"private": true,
 	"packageManager": "bun@1.4.3",
 	"workspaces": [

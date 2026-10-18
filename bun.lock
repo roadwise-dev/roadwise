@@ -9,9 +9,13 @@
       },
     },
     "apps/cli": {
-      "name": "cli",
+      "name": "@roadwise/cli",
+      "version": "0.1.0",
+      "bin": {
+        "roadwise": "./src/index.ts",
+      },
       "dependencies": {
-        "@effect/platform-bun": "4.0.5",
+        "@effect/platform-bun": "^4.0.5",
         "@roadwise/contracts": "workspace:*",
         "@roadwise/sdk": "workspace:*",
         "effect": "^4.0.5",
@@ -39,7 +43,7 @@
         "cmdk": "^1.1.1",
         "dotenv": "^16.6.1",
         "drizzle-orm": "^0.44.5",
-        "effect": "4.0.5",
+        "effect": "^4.0.5",
         "lucide-react": "^1.16.0",
         "motion": "^12.23.12",
         "next": "^16.2.6",
@@ -70,14 +74,14 @@
     "packages/contracts": {
       "name": "@roadwise/contracts",
       "dependencies": {
-        "effect": "4.0.5",
+        "effect": "^4.0.5",
       },
     },
     "packages/sdk": {
       "name": "@roadwise/sdk",
       "dependencies": {
         "@roadwise/contracts": "workspace:*",
-        "effect": "4.0.5",
+        "effect": "^4.0.5",
       },
     },
   },
@@ -554,7 +558,7 @@
 
     "class-variance-authority": ["class-variance-authority@0.7.1", "", { "dependencies": { "clsx": "^2.1.1" } }, "sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg=="],
 
-    "cli": ["cli@workspace:apps/cli"],
+    "@roadwise/cli": ["@roadwise/cli@workspace:apps/cli"],
 
     "cli-cursor": ["cli-cursor@5.0.0", "", { "dependencies": { "restore-cursor": "^5.0.0" } }, "sha512-aCj4O5wKyszjMmDT4tZj93kxyydN/K5zPWSCe6/0AV/AA1pqe5ZBIw0a2ZfPQV7lL5/yb5HsUreJ6UFAF1tEQw=="],
 

@@ -18,7 +18,7 @@
 		"typescript": "^7"
 	},
 	"dependencies": {
-		"@effect/platform-bun": "4.0.5",
+		"@effect/platform-bun": "^4.0.5",
 		"@roadwise/contracts": "workspace:*",
 		"@roadwise/sdk": "workspace:*",
 		"effect": "^4.0.5"

@@ -1,28 +1,22 @@
-import { ArrowRight } from "lucide-react";
-import { publicDemoUrl } from "./demo-data";
+import { MousePointer2 } from "lucide-react";
 import styles from "./landing.module.css";
 import StartButton from "./start-button";
 
 export default function Hero() {
 	return (
 		<section className={`${styles.wrap} ${styles.hero}`}>
-			<span className={styles.eyebrow}>OPEN-SOURCE PRODUCT FEEDBACK</span>
-			<h1>
-				Product feedback.
-				<br />A clearer way forward.
-			</h1>
-			<p className={styles.lead}>
-				Collect feedback, shape your roadmap, and share what ships.
-				<br className={styles.wideOnly} /> Use our free cloud or host it
-				yourself.
+			<h1>Know what to build next.</h1>
+			<p>
+				Roadwise is an open-source feedback board where users suggest features,
+				vote on ideas, and follow what you ship.
 			</p>
 			<div className={styles.actions}>
 				<StartButton />
 				<a
-					href={publicDemoUrl}
+					href="#product"
 					className={`${styles.actionButton} ${styles.outlineButton}`}
 				>
-					View demo <ArrowRight aria-hidden="true" />
+					<MousePointer2 aria-hidden="true" /> Try the demo
 				</a>
 			</div>
 		</section>

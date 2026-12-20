@@ -3,61 +3,61 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Tabs } from "@base-ui/react/tabs";
 import {
-	ArrowRight,
+	ArrowUpRight,
 	Check,
-	ChevronUp,
+	ChevronDown,
 	FileText,
-	Map as MapIcon,
-	MessageSquare,
-	PanelsTopLeft,
+	Kanban,
+	Layers,
+	MessagesSquare,
 	Plus,
 	Search,
 	SlidersHorizontal,
 } from "lucide-react";
+import { useTheme } from "next-themes";
 import { type FormEvent, useState } from "react";
-import Logo from "@/components/svg/logo";
-import { type DemoRequest, demoRequests, roadmapStages } from "./demo-data";
-import styles from "./landing.module.css";
+import { useIsMobile } from "@/hooks/use-mobile";
+import styles from "./demo.module.css";
+import { demoRequests, publicDemoUrl, roadmapStages } from "./demo-data";
 import LandingDialog from "./landing-dialog";
 import {
 	ChangelogPreview,
-	CommentPreview,
+	Discussion,
+	RequestRow,
 	RequestStatusLabel,
 } from "./product-previews";
 
 const demoTabs = [
-	{ id: "feedback", label: "Feedback", icon: PanelsTopLeft },
-	{ id: "roadmap", label: "Roadmap", icon: MapIcon },
+	{ id: "feedback", label: "Feedback", icon: MessagesSquare },
+	{ id: "roadmap", label: "Roadmap", icon: Kanban },
 	{ id: "changelog", label: "Changelog", icon: FileText },
 	{ id: "appearance", label: "Appearance", icon: SlidersHorizontal },
 ] as const;
 type DemoTab = (typeof demoTabs)[number]["id"];
-type DemoSurface = "light" | "graphite";
+type Surface = "light" | "graphite";
 
 export default function ProductDemo() {
+	const mobile = useIsMobile();
 	const [requests, setRequests] = useState(demoRequests);
 	const [activeTab, setActiveTab] = useState<DemoTab>("feedback");
 	const [query, setQuery] = useState("");
 	const [sort, setSort] = useState("votes");
 	const [dialog, setDialog] = useState<"new" | "detail" | null>(null);
-	const [selectedId, setSelectedId] = useState<number | null>(null);
-	const [title, setTitle] = useState("");
-	const [description, setDescription] = useState("");
-	const [comment, setComment] = useState("");
-	const [formError, setFormError] = useState("");
+	const [selectedId, setSelectedId] = useState(demoRequests[0].id);
 	const [boardName, setBoardName] = useState("Forma");
-	const [draftName, setDraftName] = useState("Forma");
-	const [surface, setSurface] = useState<DemoSurface>("light");
-	const [draftSurface, setDraftSurface] = useState<DemoSurface>("light");
+	const [surface, setSurface] = useState<Surface>();
 	const [announcement, setAnnouncement] = useState("");
-	const selected = requests.find((request) => request.id === selectedId);
+
+	const search = query.trim().toLowerCase();
 	const filtered = requests
 		.filter((request) =>
-			`${request.title} ${request.description}`
-				.toLowerCase()
-				.includes(query.trim().toLowerCase()),
+			`${request.title} ${request.description}`.toLowerCase().includes(search),
 		)
 		.sort((a, b) => (sort === "newest" ? b.id - a.id : b.votes - a.votes));
+	const selected =
+		(activeTab === "feedback" ? filtered : requests).find(
+			(request) => request.id === selectedId,
+		) ?? filtered[0];
 
 	function vote(id: number) {
 		setRequests((current) =>
@@ -75,416 +75,216 @@ export default function ProductDemo() {
 
 	function showRequest(id: number) {
 		setSelectedId(id);
-		setComment("");
-		setDialog("detail");
+		if (mobile || activeTab === "roadmap") setDialog("detail");
 	}
 
-	function submitRequest(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		if (!title.trim()) {
-			setFormError("Enter a title for your request.");
-			return;
-		}
+	function addRequest(title: string, description: string) {
 		const id = Math.max(...requests.map((request) => request.id)) + 1;
 		setRequests((current) => [
 			{
 				id,
-				title: title.trim(),
-				description: description.trim(),
-				status: "Under review",
+				title,
+				description,
+				author: "You",
+				status: "Unassigned",
 				votes: 1,
 				voted: true,
-				commentCount: 0,
 				comments: [],
 			},
 			...current,
 		]);
-		setTitle("");
-		setDescription("");
-		setFormError("");
 		setQuery("");
 		setSort("newest");
+		setSelectedId(id);
 		setActiveTab("feedback");
 		setDialog(null);
 		setAnnouncement("Your request was added to this sample board.");
 	}
 
-	function submitComment(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		if (!comment.trim() || selectedId === null) return;
-		const newComment = {
+	function addComment(id: number, text: string) {
+		const comment = {
 			id: crypto.randomUUID(),
 			author: "You",
-			role: "Community",
-			text: comment.trim(),
+			role: "Community" as const,
+			text,
 		};
 		setRequests((current) =>
 			current.map((request) =>
-				request.id === selectedId
-					? {
-							...request,
-							commentCount: request.commentCount + 1,
-							comments: [...request.comments, newComment],
-						}
+				request.id === id
+					? { ...request, comments: [...request.comments, comment] }
 					: request,
 			),
 		);
-		setComment("");
 		setAnnouncement("Your comment was added to this sample request.");
 	}
 
 	return (
 		<section
-			className={`${styles.wideWrap} ${styles.demoSection}`}
+			className={styles.demo}
 			id="product"
-			aria-label="Explore Roadwise"
+			aria-label="Interactive product demo"
 		>
-			<div className={styles.stageFrame}>
+			<div className={styles.frame}>
 				<Tabs.Root
 					value={activeTab}
-					onValueChange={(value: unknown) => {
+					onValueChange={(value) => {
 						const tab = demoTabs.find((tab) => tab.id === value);
 						if (tab) setActiveTab(tab.id);
 					}}
-					className={styles.productApp}
+					className={styles.board}
 					data-surface={surface}
 				>
-					<div className={styles.appNavigation}>
+					<div className={styles.navigation}>
+						<div className={styles.identity}>
+							<Layers aria-hidden="true" />
+							<h2>{boardName}</h2>
+							<span>Demo</span>
+						</div>
 						<Tabs.List
-							className={styles.appTabs}
+							className={styles.tabs}
 							aria-label="Product demo views"
 							activateOnFocus
 						>
 							{demoTabs.map((tab) => (
-								<Tabs.Tab key={tab.id} value={tab.id} aria-label={tab.label}>
+								<Tabs.Tab
+									key={tab.id}
+									value={tab.id}
+									aria-label={tab.label}
+									title={tab.label}
+								>
 									<tab.icon aria-hidden="true" />
 									<span>{tab.label}</span>
 								</Tabs.Tab>
 							))}
 						</Tabs.List>
-						<span className={styles.appPowered}>
-							Powered by{" "}
-							<Logo
-								size={18}
-								variant={
-									surface === "graphite" ? "blackOnWhite" : "whiteOnBlack"
-								}
-							/>{" "}
-							Roadwise
-						</span>
-					</div>
-					<div className={styles.boardIntro}>
-						<div className={styles.boardIdentity}>
-							<span className={styles.forma} aria-hidden="true">
-								f
-							</span>
-							<div>
-								<h3>{boardName}</h3>
-								<p>Product feedback, roadmap, and updates.</p>
-							</div>
-						</div>
 						<button
 							type="button"
-							className={styles.smallButton}
-							onClick={() => {
-								setFormError("");
-								setDialog("new");
-							}}
+							className={styles.primary}
+							onClick={() => setDialog("new")}
 						>
-							<Plus aria-hidden="true" /> Request a feature
+							<Plus aria-hidden="true" /> New request
 						</button>
 					</div>
-					<div className={styles.appPanels}>
-						<Tabs.Panel
-							value="feedback"
-							keepMounted
-							hidden={false}
-							className={styles.appPanel}
-						>
-							<div className={styles.boardTools}>
-								<label className={styles.search} htmlFor="demo-search">
+					<Tabs.Panel value="feedback" className={styles.feedback}>
+						<div className={styles.inbox}>
+							<div className={styles.tools}>
+								<label className={styles.search}>
 									<Search aria-hidden="true" />
 									<input
-										className={styles.field}
-										id="demo-search"
 										type="search"
 										value={query}
 										onChange={(event) => setQuery(event.target.value)}
-										placeholder="Search requests…"
+										placeholder="Search requests"
 										aria-label="Search requests"
 									/>
 								</label>
-								<select
-									className={styles.sort}
-									aria-label="Sort requests"
-									value={sort}
-									onChange={(event) => setSort(event.target.value)}
-								>
-									<option value="votes">Most voted</option>
-									<option value="newest">Newest first</option>
-								</select>
-							</div>
-							<div className={styles.requestList}>
-								{filtered.map((request) => (
-									<article key={request.id} className={styles.requestRow}>
-										<VoteButton request={request} onVote={vote} />
-										<div className={styles.requestCopy}>
-											<button
-												type="button"
-												className={styles.requestTitle}
-												onClick={() => showRequest(request.id)}
-											>
-												{request.title}
-											</button>
-											<p>{request.description}</p>
-											<div className={styles.requestMeta}>
-												<RequestStatusLabel status={request.status} />
-												<span>
-													<MessageSquare aria-hidden="true" />{" "}
-													{request.commentCount}
-												</span>
-											</div>
-										</div>
-									</article>
-								))}
-							</div>
-							{filtered.length === 0 && (
-								<div className={styles.empty} role="status">
-									<p>No requests found. Try another search.</p>
-									<button
-										type="button"
-										className={`${styles.actionButton} ${styles.outlineButton}`}
-										onClick={() => setQuery("")}
+								<label className={styles.sort}>
+									<select
+										aria-label="Sort requests"
+										value={sort}
+										onChange={(event) => setSort(event.target.value)}
 									>
+										<option value="votes">Most voted</option>
+										<option value="newest">Newest first</option>
+									</select>
+									<ChevronDown aria-hidden="true" />
+								</label>
+							</div>
+							{filtered.map((request) => (
+								<RequestRow
+									key={request.id}
+									request={request}
+									onVote={vote}
+									onOpen={showRequest}
+									current={!mobile && request.id === selected?.id}
+								/>
+							))}
+							{!filtered.length && (
+								<div className={styles.empty} role="status">
+									<p>No requests found.</p>
+									<button type="button" onClick={() => setQuery("")}>
 										Clear search
 									</button>
 								</div>
 							)}
-						</Tabs.Panel>
-						<Tabs.Panel
-							value="roadmap"
-							keepMounted
-							hidden={false}
-							className={styles.appPanel}
-						>
-							<div className={styles.kanban}>
-								{roadmapStages.map((stage) => (
-									<div className={styles.kanbanColumn} key={stage}>
-										<div className={styles.columnHeading}>
-											<RequestStatusLabel status={stage} />
-											<span>
-												{
-													requests.filter((request) => request.status === stage)
-														.length
-												}
-											</span>
-										</div>
-										{requests
-											.filter((request) => request.status === stage)
-											.map((request) => (
-												<article key={request.id} className={styles.task}>
-													<VoteButton request={request} onVote={vote} />
-													<div className={styles.taskCopy}>
-														<h4>
-															<button
-																type="button"
-																className={styles.requestTitle}
-																onClick={() => showRequest(request.id)}
-															>
-																{request.title}
-															</button>
-														</h4>
-														<p>{request.description}</p>
-														<span className={styles.taskComments}>
-															<MessageSquare aria-hidden="true" />{" "}
-															{request.commentCount} comments
-														</span>
-													</div>
-												</article>
-											))}
-									</div>
-								))}
+						</div>
+						{!mobile && selected && (
+							<Discussion
+								key={selected.id}
+								request={selected}
+								onVote={vote}
+								onComment={addComment}
+							/>
+						)}
+						{!selected && (
+							<div className={styles.noSelection}>
+								Try a different title or description.
 							</div>
-						</Tabs.Panel>
-						<Tabs.Panel
-							value="changelog"
-							keepMounted
-							hidden={false}
-							className={styles.appPanel}
-						>
-							<ChangelogPreview />
-						</Tabs.Panel>
-						<Tabs.Panel
-							value="appearance"
-							keepMounted
-							hidden={false}
-							className={styles.appPanel}
-						>
-							<form
-								className={styles.appearance}
-								onSubmit={(event) => {
-									event.preventDefault();
-									setBoardName(draftName.trim() || "Forma");
-									setSurface(draftSurface);
-									setAnnouncement("Appearance saved for this sample board.");
-								}}
-							>
-								<h3>Make your board feel like home.</h3>
-								<p>Set the look of your public feedback board.</p>
-								<label htmlFor="demo-board-name">Board name</label>
-								<input
-									className={styles.field}
-									id="demo-board-name"
-									value={draftName}
-									maxLength={24}
-									required
-									onChange={(event) => setDraftName(event.target.value)}
-								/>
-								<fieldset className={styles.themeOptions}>
-									<legend className="sr-only">Preview surface</legend>
-									{(["light", "graphite"] as const).map((theme) => (
-										<button
-											key={theme}
-											type="button"
-											aria-pressed={draftSurface === theme}
-											onClick={() => setDraftSurface(theme)}
-										>
-											<span
-												className={styles.swatch}
-												data-surface={theme}
-												aria-hidden="true"
-											/>
-											{theme === "light" ? "Light" : "Graphite"}
-										</button>
+						)}
+					</Tabs.Panel>
+					<Tabs.Panel value="roadmap" className={styles.roadmap}>
+						{roadmapStages.map((stage) => {
+							const items = requests.filter(
+								(request) => request.status === stage,
+							);
+							return (
+								<div key={stage}>
+									<h3>
+										<RequestStatusLabel status={stage} /> {items.length}
+									</h3>
+									{items.map((request) => (
+										<RequestRow
+											key={request.id}
+											request={request}
+											onOpen={showRequest}
+											onVote={vote}
+											onRoadmap
+										/>
 									))}
-								</fieldset>
-								<button type="submit" className={styles.actionButton}>
-									Save appearance <Check aria-hidden="true" />
-								</button>
-								<p className={styles.localDemoNote}>
-									Changes apply to this sample board only.
-								</p>
-								<p className={styles.saveMessage} role="status">
-									{announcement.startsWith("Appearance") ? announcement : ""}
-								</p>
-							</form>
-						</Tabs.Panel>
-					</div>
+								</div>
+							);
+						})}
+					</Tabs.Panel>
+					<Tabs.Panel value="changelog">
+						<ChangelogPreview boardName={boardName} />
+					</Tabs.Panel>
+					<Tabs.Panel value="appearance">
+						<Appearance
+							name={boardName}
+							surface={surface}
+							onSave={(name, theme) => {
+								setBoardName(name);
+								setSurface(theme);
+							}}
+						/>
+					</Tabs.Panel>
 				</Tabs.Root>
+			</div>
+			<div className={styles.caption}>
+				<span>Try a vote or add a request. Changes stay in this demo.</span>
+				<a href={publicDemoUrl}>
+					Roadwise’s own board <ArrowUpRight aria-hidden="true" />
+				</a>
 			</div>
 			<span className="sr-only" role="status">
 				{announcement}
 			</span>
 
 			<LandingDialog
-				open={dialog === "new"}
-				onOpenChange={(open) => {
-					if (!open) setDialog(null);
-				}}
+				open={dialog !== null}
+				onClose={() => setDialog(null)}
+				surface={surface}
 			>
-				<div className={styles.dialogHeader}>
-					<Dialog.Title className={styles.dialogTitle}>
-						Suggest a feature
-					</Dialog.Title>
-					<Dialog.Description className={styles.dialogDescription}>
-						Add a request to the sample board. Changes stay in this demo.
-					</Dialog.Description>
-				</div>
-				<form onSubmit={submitRequest} className={styles.demoForm}>
-					<label htmlFor="demo-request-title">Title</label>
-					<input
-						className={styles.field}
-						id="demo-request-title"
-						value={title}
-						maxLength={100}
-						required
-						aria-invalid={!!formError}
-						aria-describedby={formError ? "demo-request-error" : undefined}
-						onChange={(event) => {
-							setTitle(event.target.value);
-							setFormError("");
-						}}
-						placeholder="What would you like to see?"
-					/>
-					<label htmlFor="demo-request-description">
-						Description <span>(optional)</span>
-					</label>
-					<textarea
-						className={styles.field}
-						id="demo-request-description"
-						value={description}
-						maxLength={1000}
-						onChange={(event) => setDescription(event.target.value)}
-						placeholder="How would this help you?"
-						rows={4}
-					/>
-					{formError && (
-						<p id="demo-request-error" role="alert">
-							{formError}
-						</p>
-					)}
-					<button type="submit" className={styles.actionButton}>
-						Submit request <ArrowRight aria-hidden="true" />
-					</button>
-				</form>
-			</LandingDialog>
-			<LandingDialog
-				open={dialog === "detail" && !!selected}
-				onOpenChange={(open) => {
-					if (!open) setDialog(null);
-				}}
-			>
-				{selected && (
+				{dialog === "new" && <NewRequest onSubmit={addRequest} />}
+				{dialog === "detail" && selected && (
 					<>
-						<div className={styles.dialogHeader}>
-							<div className={styles.detailTop}>
-								<RequestStatusLabel status={selected.status} />
-							</div>
-							<div className={styles.detailTitle}>
-								<VoteButton request={selected} onVote={vote} />
-								<Dialog.Title className={styles.dialogTitle}>
-									{selected.title}
-								</Dialog.Title>
-							</div>
-							<Dialog.Description className={styles.dialogDescription}>
-								{selected.description ||
-									"Tell us how this feature would help you."}
-							</Dialog.Description>
-						</div>
-						<div>
-							{selected.comments.length ? (
-								selected.comments.map((item) => (
-									<CommentPreview key={item.id} comment={item} />
-								))
-							) : (
-								<p className={styles.emptyComments}>
-									Start the conversation. Add context for this request.
-								</p>
-							)}
-						</div>
-						<form onSubmit={submitComment} className={styles.demoForm}>
-							<label htmlFor="demo-comment">Your comment</label>
-							<textarea
-								className={styles.field}
-								id="demo-comment"
-								value={comment}
-								maxLength={1000}
-								required
-								rows={3}
-								onChange={(event) => setComment(event.target.value)}
-								placeholder="Add your perspective…"
-							/>
-							<button
-								type="submit"
-								disabled={!comment.trim()}
-								className={styles.actionButton}
-							>
-								Post comment
-							</button>
-						</form>
-						<p className={styles.dialogNote}>
-							Sample content. Votes and comments stay in this demo.
-						</p>
+						<Discussion
+							request={selected}
+							onComment={addComment}
+							onVote={vote}
+							inDialog
+						/>
+						<p className={styles.note}>Votes and comments stay in this demo.</p>
 					</>
 				)}
 			</LandingDialog>
@@ -492,23 +292,120 @@ export default function ProductDemo() {
 	);
 }
 
-function VoteButton({
-	request,
-	onVote,
+function NewRequest({
+	onSubmit,
 }: {
-	request: DemoRequest;
-	onVote: (id: number) => void;
+	onSubmit: (title: string, description: string) => void;
 }) {
+	const [error, setError] = useState("");
+	function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		const data = new FormData(event.currentTarget);
+		const title = String(data.get("title")).trim();
+		if (!title) {
+			setError("Enter a title for your request.");
+			return;
+		}
+		onSubmit(title, String(data.get("description")).trim());
+	}
 	return (
-		<button
-			type="button"
-			className={styles.vote}
-			aria-label={`${request.voted ? "Remove vote from" : "Vote for"} ${request.title}`}
-			aria-pressed={request.voted}
-			onClick={() => onVote(request.id)}
+		<form onSubmit={submit} className={styles.form}>
+			<Dialog.Title>Suggest a feature</Dialog.Title>
+			<Dialog.Description>Changes stay in this demo.</Dialog.Description>
+			<label htmlFor="demo-request-title">Title</label>
+			<input
+				id="demo-request-title"
+				name="title"
+				maxLength={100}
+				required
+				aria-invalid={!!error}
+				aria-describedby={error ? "demo-request-error" : undefined}
+				onChange={() => setError("")}
+				placeholder="What would you like to see?"
+			/>
+			{error && (
+				<p id="demo-request-error" role="alert">
+					{error}
+				</p>
+			)}
+			<label htmlFor="demo-request-description">Description (optional)</label>
+			<textarea
+				id="demo-request-description"
+				name="description"
+				rows={4}
+				maxLength={1000}
+				placeholder="How would this help you?"
+			/>
+			<button type="submit" className={styles.primary}>
+				Submit request
+			</button>
+		</form>
+	);
+}
+
+function Appearance({
+	name,
+	surface,
+	onSave,
+}: {
+	name: string;
+	surface?: Surface;
+	onSave: (name: string, theme: Surface) => void;
+}) {
+	const { resolvedTheme } = useTheme();
+	const [theme, setTheme] = useState<Surface>(
+		surface ?? (resolvedTheme === "dark" ? "graphite" : "light"),
+	);
+	const [saved, setSaved] = useState(false);
+	return (
+		<form
+			className={styles.form}
+			onSubmit={(event) => {
+				event.preventDefault();
+				const data = new FormData(event.currentTarget);
+				onSave(String(data.get("name")).trim(), theme);
+				setSaved(true);
+			}}
 		>
-			<ChevronUp aria-hidden="true" />
-			<span>{request.votes}</span>
-		</button>
+			<h3>Board appearance</h3>
+			<p>Customize this sample board.</p>
+			<label htmlFor="demo-board-name">Board name</label>
+			<input
+				id="demo-board-name"
+				name="name"
+				defaultValue={name}
+				pattern=".*\S.*"
+				title="Enter a board name."
+				maxLength={24}
+				required
+				onChange={() => setSaved(false)}
+			/>
+			<fieldset className={styles.themeOptions}>
+				<legend className="sr-only">Board theme</legend>
+				{(["light", "graphite"] as const).map((option) => (
+					<button
+						key={option}
+						type="button"
+						aria-pressed={theme === option}
+						onClick={() => {
+							setTheme(option);
+							setSaved(false);
+						}}
+					>
+						<span
+							className={styles.swatch}
+							data-surface={option}
+							aria-hidden="true"
+						/>
+						{option === "light" ? "Light" : "Graphite"}
+						{theme === option && <Check aria-hidden="true" />}
+					</button>
+				))}
+			</fieldset>
+			<button type="submit" className={styles.primary}>
+				Save appearance
+			</button>
+			<p role="status">{saved && "Appearance saved for this sample board."}</p>
+		</form>
 	);
 }

@@ -1,105 +1,45 @@
-import {
-	ArrowRight,
-	CodeXml,
-	Globe,
-	Map as MapIcon,
-	Server,
-} from "lucide-react";
-import { sourceUrl } from "./demo-data";
+import { ArrowUpRight, Cloud, Plus, Server } from "lucide-react";
+import Link from "next/link";
+import { filtersRequest, sourceUrl } from "./demo-data";
 import DeveloperPreview from "./developer-preview";
+import GitHub from "./github";
 import styles from "./landing.module.css";
-import {
-	ChangelogPreview,
-	ConversationPreview,
-	RoadmapPreview,
-} from "./product-previews";
+import { Avatar, ReleaseCover, RequestStatusLabel } from "./product-previews";
 import StartButton from "./start-button";
 
 export function Workflow() {
 	return (
-		<section
+		<figure
 			className={`${styles.wrap} ${styles.workflow}`}
 			id="workflow"
 			aria-labelledby="workflow-title"
 		>
-			<div className={styles.storyTitle}>
-				<h2 id="workflow-title">
-					From the first “could you…”
-					<br />
-					to the next product update.
-				</h2>
-			</div>
-			<div className={styles.storyRow}>
-				<div className={styles.storyText}>
-					<span className={styles.storyNumber}>01</span>
-					<h3>
-						The request is
-						<br />
-						only the beginning.
-					</h3>
-					<p>
-						Let people submit ideas, vote, and add context. A public board gives
-						every conversation a place to grow.
-					</p>
-					<span className={styles.storyAside}>
-						The votes tell you how many.
-						<br />
-						The conversation tells you why.
-					</span>
-				</div>
-				<ConversationPreview />
-			</div>
-			<div className={styles.storyRow}>
-				<div className={styles.storyText}>
-					<span className={styles.storyNumber}>02</span>
-					<h3>
-						Show what’s
-						<br />
-						moving forward.
-					</h3>
-					<p>
-						Organize feedback from your developer dashboard. Use votes and
-						comments to understand demand, then make progress visible on your
-						roadmap.
-					</p>
-					<span className={styles.storyAside}>
-						Customize your public board’s appearance
-						<br />
-						to make it feel like part of your product.
-					</span>
-				</div>
-				<div className={styles.storyRoadmap}>
-					<div className={styles.storyUiLabel}>
-						<strong>Forma</strong>
-						<span>
-							<MapIcon aria-hidden="true" /> Public roadmap
-						</span>
+			<figcaption>
+				<h2 id="workflow-title">From request to release.</h2>
+				<p>
+					Keep your <Link href="/docs/guides/boards">public roadmap</Link> and{" "}
+					<Link href="/docs/guides/news">release notes</Link> on the same board
+					where people share ideas.
+				</p>
+			</figcaption>
+			<div className={styles.journey}>
+				<section className={styles.request} aria-label="Request and roadmap">
+					<div className={styles.requestAuthor}>
+						<Avatar name={filtersRequest.author} />
+						{filtersRequest.author}
+						<span>Sample request</span>
 					</div>
-					<RoadmapPreview />
-				</div>
+					<blockquote>“{filtersRequest.description}”</blockquote>
+					<div className={styles.progress}>
+						<RequestStatusLabel status="Planned" />
+						<RequestStatusLabel status="In progress" />
+					</div>
+				</section>
+				<section aria-label="Sample release note">
+					<ReleaseCover />
+				</section>
 			</div>
-			<div className={styles.storyRow}>
-				<div className={styles.storyText}>
-					<span className={styles.storyNumber}>03</span>
-					<h3>
-						You shipped it.
-						<br />
-						Let them know.
-					</h3>
-					<p>
-						Publish changelogs and product news alongside your board. Show the
-						community how its feedback is shaping your product.
-					</p>
-					<span className={styles.storyAside}>
-						A published update from the same product.
-					</span>
-				</div>
-				<div className={styles.storyRelease}>
-					<div className={styles.releaseArt} aria-hidden="true" />
-					<ChangelogPreview />
-				</div>
-			</div>
-		</section>
+		</figure>
 	);
 }
 
@@ -110,15 +50,20 @@ export function Ecosystem() {
 			id="ecosystem"
 			aria-labelledby="ecosystem-title"
 		>
-			<div className={styles.wrap}>
-				<div className={styles.ecosystemTop}>
-					<span className={styles.eyebrow}>THE NEXT CHAPTER</span>
-					<h2 id="ecosystem-title">Your feedback, wherever you work.</h2>
+			<div className={`${styles.wrap} ${styles.split}`}>
+				<div>
+					<h2 id="ecosystem-title">Built for developers.</h2>
 					<p>
-						We’re bringing Roadwise to your tools and agents. Ask an assistant
-						what users want, read requests from your terminal, or update roadmap
-						progress through MCP.
+						Look up your account and list your apps with the REST API,
+						TypeScript SDK, or CLI.
 					</p>
+					<p>
+						Feedback endpoints, a Raycast extension, and MCP support are
+						planned.
+					</p>
+					<Link href="/docs" className={styles.textLink}>
+						Read the docs <ArrowUpRight aria-hidden="true" />
+					</Link>
 				</div>
 				<DeveloperPreview />
 			</div>
@@ -129,51 +74,43 @@ export function Ecosystem() {
 export function Hosting() {
 	return (
 		<section
-			className={`${styles.wrap} ${styles.hosting}`}
-			id="hosting"
+			className={`${styles.wrap} ${styles.hosting} ${styles.split}`}
+			id="pricing"
 			aria-labelledby="hosting-title"
 		>
-			<div className={styles.sectionHeading}>
-				<span className={styles.eyebrow}>OPEN SOURCE. YOUR CHOICE.</span>
+			<div id="hosting">
 				<h2 id="hosting-title">
-					A home for feedback.
+					Free and
 					<br />
-					You choose where.
+					open source.
 				</h2>
 				<p>
-					Use our free cloud or run Roadwise on your own infrastructure. The
-					source is open for you to inspect, adapt, and contribute.
+					Use Roadwise Cloud for free or run the same code on your own
+					infrastructure.
 				</p>
+				<a className={styles.textLink} href={sourceUrl}>
+					<GitHub /> View on GitHub
+				</a>
 			</div>
-			<div className={styles.hostingOptions} id="pricing">
-				<article className={styles.hostOption}>
-					<Globe aria-hidden="true" />
+			<div className={styles.options}>
+				<article>
+					<Cloud aria-hidden="true" />
 					<div>
 						<h3>Roadwise Cloud</h3>
-						<span className={styles.hostPrice}>Free</span>
-						<p>
-							Public boards, votes, comments, roadmaps, and updates. Hosted by
-							us.
-						</p>
-						<StartButton />
+						<p>We host your feedback boards, roadmaps, and product news.</p>
+						<StartButton compact />
 					</div>
 				</article>
-				<article className={styles.hostOption}>
+				<article>
 					<Server aria-hidden="true" />
 					<div>
 						<h3>Self-hosted</h3>
-						<span className={styles.hostPrice}>Your infrastructure</span>
 						<p>
-							The same open-source foundation. Run it where your team wants it.
+							The MIT license lets you use and modify Roadwise. You cover
+							hosting and maintenance.
 						</p>
-						<a
-							className={styles.textLink}
-							href={sourceUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							<CodeXml aria-hidden="true" /> View source{" "}
-							<ArrowRight aria-hidden="true" />
+						<a className={styles.textLink} href={sourceUrl}>
+							Get the source code <ArrowUpRight aria-hidden="true" />
 						</a>
 					</div>
 				</article>
@@ -182,21 +119,66 @@ export function Hosting() {
 	);
 }
 
-export function Closing() {
+const questions = [
+	{
+		question: "How do I collect my first request?",
+		answer: (
+			<>
+				Create an app, choose a URL, and share its public page. Visitors can
+				open Feature Requests, suggest an idea, vote, or join a discussion.{" "}
+				<Link href="/docs/quickstart">Read the quickstart</Link>.
+			</>
+		),
+	},
+	{
+		question: "Can I use Roadwise for multiple products?",
+		answer:
+			"Yes. Each app has its own public page, requests, roadmap, and news. You can manage all your apps from one dashboard.",
+	},
+	{
+		question: "Can I match the board to my brand?",
+		answer:
+			"Yes. Set your app’s name, description, logo, and theme in the dashboard. Try the appearance controls in the demo above.",
+	},
+	{
+		question: "How do new requests reach the roadmap?",
+		answer:
+			"New requests appear in Feature Requests and in your dashboard as unassigned. You can rename and reorder roadmap columns, but you can’t assign a request to one yet.",
+	},
+	{
+		question: "Do subscribers get release emails?",
+		answer:
+			"Not yet. New posts appear on your public news page. You can see who subscribed in your dashboard, but publishing a post doesn’t send email.",
+	},
+];
+
+export function Questions() {
 	return (
 		<section
-			className={`${styles.wrap} ${styles.closing}`}
-			aria-labelledby="closing-title"
+			className={`${styles.wrap} ${styles.questions} ${styles.split}`}
+			aria-labelledby="questions-title"
 		>
+			<h2 id="questions-title">Common questions</h2>
 			<div>
-				<h2 id="closing-title">
-					Give feedback
-					<br />a way forward.
-				</h2>
+				{questions.map(({ question, answer }) => (
+					<details key={question}>
+						<summary>
+							{question} <Plus aria-hidden="true" />
+						</summary>
+						<p>{answer}</p>
+					</details>
+				))}
 			</div>
-			<div>
+		</section>
+	);
+}
+
+export function Closing() {
+	return (
+		<section className={styles.closing} aria-labelledby="closing-title">
+			<div className={styles.wrap}>
+				<h2 id="closing-title">Start your feedback board.</h2>
 				<StartButton />
-				<p>Free cloud access. Open-source code.</p>
 			</div>
 		</section>
 	);

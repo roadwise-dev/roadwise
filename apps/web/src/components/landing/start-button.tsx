@@ -3,6 +3,7 @@
 import { useAuth } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import styles from "./landing.module.css";
 
 export default function StartButton({
@@ -14,11 +15,9 @@ export default function StartButton({
 	return (
 		<Link
 			href={isSignedIn ? "/dashboard" : "/signup"}
-			className={`${styles.actionButton} ${styles.startButton} ${compact ? styles.compactButton : ""}`}
+			className={cn(styles.actionButton, compact && styles.compactButton)}
 		>
-			<span className={styles.buttonLabel}>
-				{isSignedIn ? "Dashboard" : "Start for free"}
-			</span>
+			{isSignedIn ? "Dashboard" : "Start for free"}
 			{!compact && <ArrowRight aria-hidden="true" />}
 		</Link>
 	);
